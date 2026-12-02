@@ -70,6 +70,8 @@ export function validateForm(form: FormState): string | null {
 
   if (form.answerType === 'choice') {
     const filled = form.choiceOptions.filter((o) => o.option.trim());
+    const labels = filled.map((o) => o.option.trim());
+    if (new Set(labels).size !== labels.length) return 'Choice options must have unique labels.';
     if (filled.length < CHOICE_MIN) return `Choice needs at least ${CHOICE_MIN} options.`;
     if (filled.length > CHOICE_MAX) return `Choice supports at most ${CHOICE_MAX} options.`;
   }

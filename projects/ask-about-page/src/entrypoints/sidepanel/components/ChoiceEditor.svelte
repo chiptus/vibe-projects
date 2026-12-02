@@ -21,11 +21,13 @@
       <input
         class="w-1/3 rounded border border-slate-300 px-2 py-1"
         placeholder="option"
+        aria-label={`Option ${index + 1}`}
         bind:value={choiceOption.option}
       />
       <input
         class="flex-1 rounded border border-slate-300 px-2 py-1"
         placeholder="description (optional)"
+        aria-label={`Option ${index + 1} description`}
         bind:value={choiceOption.description}
       />
       <button

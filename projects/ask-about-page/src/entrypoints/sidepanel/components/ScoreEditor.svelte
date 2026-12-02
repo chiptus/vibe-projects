@@ -21,6 +21,7 @@
       <input
         class="flex-1 rounded border border-slate-300 px-2 py-1"
         placeholder={`level ${index}`}
+        aria-label={`Level ${index}`}
         bind:value={levels[index]}
       />
       <button

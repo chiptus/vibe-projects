@@ -73,8 +73,8 @@
     result = null;
 
     try {
-      await saveForm(form);
-      const page = await extractActiveTabContent();
+      // Start extraction first: its host-permission prompt needs the click's user gesture.
+      const [page] = await Promise.all([extractActiveTabContent(), saveForm(form)]);
       result = await askJev(form, page);
       status = 'result';
     } catch (error) {

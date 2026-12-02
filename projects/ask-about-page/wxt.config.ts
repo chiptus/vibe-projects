@@ -13,18 +13,18 @@ export default defineConfig({
   webExt: {
     chromiumArgs: ['--user-data-dir=./.wxt/chrome-data'],
   },
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'Jev Page Judge',
     description: 'Ask a question about the current page and get a typed answer from TypeSafe Jev.',
-    permissions: ['scripting', 'storage', 'sidePanel'],
+    permissions: ['scripting', 'storage', 'tabs', ...(browser === 'firefox' ? [] : ['sidePanel'])],
     host_permissions: ['https://api.typesafe.ai/*'],
     // activeTab doesn't reliably re-grant on clicks inside an already-open side
     // panel (unlike popups), so page-read access is requested per-site at runtime
-    // instead — see requestHostPermission() in lib/permissions.ts.
+    // instead — see ensureActiveTabAccess() in lib/permissions.ts.
     optional_host_permissions: ['http://*/*', 'https://*/*'],
     // No popup entrypoint exists, but declaring `action` still creates the
     // toolbar icon/click target that `chrome.sidePanel.setPanelBehavior`
     // (see background.ts) opens the side panel from.
     action: {},
-  },
+  }),
 });

@@ -10,11 +10,13 @@
   <input
     class="w-full rounded border border-slate-300 px-2 py-1"
     placeholder="what counts as true"
+    aria-label="True criteria"
     bind:value={trueDescription}
   />
   <input
     class="w-full rounded border border-slate-300 px-2 py-1"
     placeholder="what counts as false"
+    aria-label="False criteria"
     bind:value={falseDescription}
   />
 </div>

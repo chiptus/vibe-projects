@@ -1,5 +1,5 @@
 import type { PageContent } from './jev';
-import { extractBlockedUrl, requestHostPermission } from './permissions';
+import { ensureActiveTabAccess } from './permissions';
 
 function waitForExtraction(timeoutMs = 5000): Promise<PageContent> {
   return new Promise((resolve, reject) => {
@@ -24,25 +24,10 @@ function waitForExtraction(timeoutMs = 5000): Promise<PageContent> {
   });
 }
 
-async function injectExtractor(tabId: number, alreadyRetried = false): Promise<void> {
-  try {
-    await browser.scripting.executeScript({ target: { tabId }, files: ['/extractor.js'] });
-  } catch (error) {
-    const blockedUrl = extractBlockedUrl(error);
-    if (!alreadyRetried && blockedUrl) {
-      const granted = await requestHostPermission(blockedUrl);
-      if (granted) return injectExtractor(tabId, true);
-      throw new Error('Permission to read this page was denied.');
-    }
-    throw error instanceof Error ? error : new Error(String(error));
-  }
-}
-
+/** Call directly from a click handler: the permission prompt needs the user gesture. */
 export async function extractActiveTabContent(): Promise<PageContent> {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) throw new Error('No active tab found.');
-
+  const tabId = await ensureActiveTabAccess();
   const extraction = waitForExtraction();
-  await injectExtractor(tab.id);
+  await browser.scripting.executeScript({ target: { tabId }, files: ['/extractor.js'] });
   return extraction;
 }
