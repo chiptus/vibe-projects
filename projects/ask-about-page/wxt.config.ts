@@ -20,8 +20,11 @@ export default defineConfig({
     host_permissions: ['https://api.typesafe.ai/*'],
     // activeTab doesn't reliably re-grant on clicks inside an already-open side
     // panel (unlike popups), so page-read access is requested per-site at runtime
-    // instead — see ensureActiveTabAccess() in lib/permissions.ts.
-    optional_host_permissions: ['http://*/*', 'https://*/*'],
+    // instead — see requestActiveTabAccess() in lib/permissions.ts.
+    // MV2 (Firefox) has no optional_host_permissions; WXT drops it, so use optional_permissions there.
+    ...(browser === 'firefox'
+      ? { optional_permissions: ['http://*/*', 'https://*/*'] }
+      : { optional_host_permissions: ['http://*/*', 'https://*/*'] }),
     // No popup entrypoint exists, but declaring `action` still creates the
     // toolbar icon/click target that `chrome.sidePanel.setPanelBehavior`
     // (see background.ts) opens the side panel from.

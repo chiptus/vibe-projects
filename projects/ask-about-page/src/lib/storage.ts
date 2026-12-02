@@ -7,6 +7,7 @@ export async function loadForm(): Promise<Partial<FormState> | null> {
   return (stored[STORAGE_KEY] as Partial<FormState> | undefined) ?? null;
 }
 
+/** `form` must be a plain object (e.g. `$state.snapshot(...)`): Firefox structured-clones it. */
 export async function saveForm(form: FormState): Promise<void> {
   await browser.storage.local.set({ [STORAGE_KEY]: form });
 }

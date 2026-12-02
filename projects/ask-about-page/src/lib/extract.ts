@@ -1,33 +1,49 @@
 import type { PageContent } from './jev';
-import { ensureActiveTabAccess } from './permissions';
+import { requestActiveTabAccess } from './permissions';
 
-function waitForExtraction(timeoutMs = 5000): Promise<PageContent> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
+interface Waiter {
+  promise: Promise<PageContent>;
+  cancel: () => void;
+}
+
+/** Waits for the extractor running in `tabId`; messages from other tabs are ignored. */
+function waitForExtraction(tabId: number, timeoutMs = 5000): Waiter {
+  let cancel = () => {};
+  const promise = new Promise<PageContent>((resolve, reject) => {
+    const timer = setTimeout(() => finish(() => reject(new Error('Timed out reading the page content.'))), timeoutMs);
+
+    function finish(settle: () => void) {
+      clearTimeout(timer);
       browser.runtime.onMessage.removeListener(listener);
-      reject(new Error('Timed out reading the page content.'));
-    }, timeoutMs);
+      settle();
+    }
 
-    function listener(message: any) {
+    function listener(message: any, sender: { tab?: { id?: number } }) {
+      if (sender.tab?.id !== tabId) return;
       if (message?.type === 'page-extracted') {
-        clearTimeout(timer);
-        browser.runtime.onMessage.removeListener(listener);
-        resolve(message.payload as PageContent);
+        finish(() => resolve(message.payload as PageContent));
       } else if (message?.type === 'page-extracted-error') {
-        clearTimeout(timer);
-        browser.runtime.onMessage.removeListener(listener);
-        reject(new Error(message.payload));
+        finish(() => reject(new Error(message.payload)));
       }
     }
 
     browser.runtime.onMessage.addListener(listener);
+    cancel = () => finish(() => reject(new Error('Cancelled.')));
   });
+  // Observed immediately so a cancelled/timed-out waiter never becomes an unhandled rejection.
+  promise.catch(() => {});
+  return { promise, cancel };
 }
 
-/** Call directly from a click handler: the permission prompt needs the user gesture. */
+/** Call directly from a click handler, before any `await`: the permission prompt needs the user gesture. */
 export async function extractActiveTabContent(): Promise<PageContent> {
-  const tabId = await ensureActiveTabAccess();
-  const extraction = waitForExtraction();
-  await browser.scripting.executeScript({ target: { tabId }, files: ['/extractor.js'] });
-  return extraction;
+  const { id: tabId } = await requestActiveTabAccess();
+  const waiter = waitForExtraction(tabId);
+  try {
+    await browser.scripting.executeScript({ target: { tabId }, files: ['/extractor.js'] });
+  } catch (error) {
+    waiter.cancel();
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+  return waiter.promise;
 }

@@ -2,6 +2,7 @@
   "name": "ask-about-page",
   "description": "manifest.json description",
   "private": true,
+  "deployedSeparately": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {

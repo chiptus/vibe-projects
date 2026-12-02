@@ -3,6 +3,7 @@
   import { askJev, validateForm, type FormState, type JevAnswer } from '../../lib/jev';
   import { extractActiveTabContent } from '../../lib/extract';
   import { loadForm, saveForm } from '../../lib/storage';
+  import { trackActiveTab } from '../../lib/permissions';
   import { PRESETS, groupPresetsByCategory } from '../../lib/presets';
   import PresetSelector from './components/PresetSelector.svelte';
   import SiteCategorizer from './components/SiteCategorizer.svelte';
@@ -45,9 +46,18 @@
       : presetGroups,
   );
 
-  onMount(async () => {
-    const stored = await loadForm();
-    if (stored) form = { ...defaultForm(), ...stored };
+  // The form is disabled until the saved one is restored, so restoring can't clobber typing.
+  let restored = $state(false);
+
+  onMount(() => {
+    const stopTracking = trackActiveTab();
+    loadForm()
+      .then((stored) => {
+        if (stored) form = { ...defaultForm(), ...stored };
+      })
+      .catch(console.error)
+      .finally(() => (restored = true));
+    return stopTracking;
   });
 
   function applyPreset(presetId: string) {
@@ -61,7 +71,10 @@
   }
 
   async function submit() {
-    const validationError = validateForm(form);
+    if (status === 'loading') return;
+    // One plain snapshot is validated, saved and sent, whatever happens to the form meanwhile.
+    const snapshot = $state.snapshot(form);
+    const validationError = validateForm(snapshot);
     if (validationError) {
       status = 'error';
       errorMessage = validationError;
@@ -74,8 +87,8 @@
 
     try {
       // Start extraction first: its host-permission prompt needs the click's user gesture.
-      const [page] = await Promise.all([extractActiveTabContent(), saveForm(form)]);
-      result = await askJev(form, page);
+      const [page] = await Promise.all([extractActiveTabContent(), saveForm(snapshot)]);
+      result = await askJev(snapshot, page);
       status = 'result';
     } catch (error) {
       status = 'error';
@@ -86,6 +99,9 @@
 
 <main class="min-h-screen w-full p-4 space-y-4 text-sm text-slate-900">
   <h1 class="text-lg font-semibold">Jev Page Judge</h1>
+
+  <!-- Locked while restoring the saved form or while a request runs (no edits/presets mid-request). -->
+  <fieldset class="space-y-4 border-0 p-0" disabled={!restored || status === 'loading'}>
 
   <label class="block space-y-1">
     <span class="font-medium">TypeSafe API key</span>
@@ -136,6 +152,7 @@
   >
     {status === 'loading' ? 'Asking Jev…' : 'Submit'}
   </button>
+  </fieldset>
 
   {#if status === 'error'}
     <ErrorBanner message={errorMessage} onRetry={submit} />

@@ -41,7 +41,8 @@ export const SCORE_MAX = 10;
 export function buildQuestion(form: FormState): JevQuestion {
   switch (form.answerType) {
     case 'choice': {
-      const criteria: Record<string, string | null> = {};
+      // Null-prototype so a label like "__proto__" is kept as a key, not treated as the prototype setter.
+      const criteria: Record<string, string | null> = Object.create(null);
       for (const { option, description } of form.choiceOptions) {
         if (option.trim()) criteria[option.trim()] = description.trim() || null;
       }
