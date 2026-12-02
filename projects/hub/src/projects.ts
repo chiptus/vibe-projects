@@ -29,4 +29,11 @@ export const PROJECTS: ProjectLink[] = [
     href: "https://github.com/chiptus/vibe-projects/tree/main/projects/flower-anki",
     external: true,
   },
+  {
+    name: "ask-about-page",
+    title: "Ask About Page",
+    description: "Browser extension (Chrome and Firefox): ask a question about the current page and get a typed answer.",
+    href: "https://github.com/chiptus/vibe-projects/tree/main/projects/ask-about-page",
+    external: true,
+  },
 ];
