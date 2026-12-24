@@ -4,7 +4,8 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
-  // A small non-zero staleTime stops the server-hydrated data from being refetched right after hydration.
+  // Short, so data refreshes on the next focus or mount. Slow page loads outlast it: a query the server
+  // hydrates needs `refetchOnMount: false` to avoid a refetch on load (see `meQueryOptions`).
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 50 } } });
   const router = createRouter({
     routeTree,
