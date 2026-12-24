@@ -23,6 +23,14 @@ export const PROJECTS: ProjectLink[] = [
     href: "/trilled-r-trainer/",
   },
   {
+    name: "garmin-podcast",
+    title: "Garmin Podcast",
+    description: "Pick podcast episodes and sync them to a Garmin watch.",
+    // TODO: point at the deployed Worker URL (<name>.<account-subdomain>.workers.dev) once it exists.
+    href: "https://github.com/chiptus/vibe-projects/tree/main/projects/garmin-podcast",
+    external: true,
+  },
+  {
     name: "flower-anki",
     title: "Flower Anki",
     description: "Anki decks for learning Israeli wildflowers by their Hebrew names.",
