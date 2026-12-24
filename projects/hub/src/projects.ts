@@ -30,4 +30,11 @@ export const PROJECTS: ProjectLink[] = [
     href: "https://github.com/chiptus/vibe-projects/tree/main/projects/garmin-podcast",
     external: true,
   },
+  {
+    name: "flower-anki",
+    title: "Flower Anki",
+    description: "Anki decks for learning Israeli wildflowers by their Hebrew names.",
+    href: "https://github.com/chiptus/vibe-projects/tree/main/projects/flower-anki",
+    external: true,
+  },
 ];
