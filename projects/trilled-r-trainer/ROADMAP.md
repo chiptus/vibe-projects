@@ -26,16 +26,15 @@ Ordered roughly by the progression ladder in `METHODOLOGY.md`.
 
 Ordered roughly by value-to-effort.
 
-- Progress tracking. Session streaks, completion history, and per-session freeform notes (e.g. "s-launches still rough"). This is the biggest missing piece for a tool whose whole premise is daily reps — right now nothing records that the reps happened.
+- Practice history and custom presets, synced across devices. Specified in [#55](https://github.com/chiptus/vibe-projects/issues/55). This is the biggest missing piece for a tool whose whole premise is daily reps — right now nothing records that the reps happened. Streaks are deliberately left out.
 - Reorderable exercises. Drag-and-drop in edit mode. Currently exercises can be added, edited, and deleted, but not reordered without recreating them.
 - Audio reference clips. A model recording per exercise so the learner can compare their attempt against a target. High value given that the passive-vs-active distinction is audible — hearing the "rougher, irregular" real trill next to a too-even tap run is itself instructive.
 - Record & playback. Record an attempt and A/B it against the reference. Even a crude version directly attacks the "is this a real trill?" uncertainty that the diagnostic tests only partly resolve.
 - Preset sharing. The import/export JSON is already a portable format; a share link or a small gallery of community presets is a natural extension.
-- Cross-device persistence / sync. Move off `localStorage` to something that survives across devices, if the project goes multi-device or multi-user. Only worth it past the single-user stage.
 
 ## Explicitly deferred / non-goals (for now)
 
-- Accounts and multi-user — unnecessary until sharing or sync is actually needed; adds backend and auth complexity that the core tool doesn't require.
+- Accounts and multi-user — unnecessary until sharing is actually needed (sync uses a token, not an account); adds backend and auth complexity that the core tool doesn't require.
 - Speech recognition / automatic trill scoring — attractive but hard to do well; a real trill is acoustically subtle and false feedback would be worse than none. Revisit only if a reliable approach appears.
 - Other sounds / other languages — the app generalizes to any staged pronunciation drill, but scope discipline says nail the trill first before broadening.
 
